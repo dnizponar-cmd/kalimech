@@ -1,0 +1,16 @@
+{
+  "name": "kalimech",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "KaliMech site on Cloudflare Workers + D1",
+  "scripts": {
+    "dev": "node dev/local.mjs 8787",
+    "db:create": "wrangler d1 create kalimech --jurisdiction eu",
+    "db:migrate": "wrangler d1 migrations apply kalimech --remote",
+    "build": "node dev/build-static.mjs https://kalimech.com && python3 dev/routes.py",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "devDependencies": { "wrangler": "^4" },
+  "license": "UNLICENSED"
+}

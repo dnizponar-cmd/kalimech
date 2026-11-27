@@ -1,0 +1,10 @@
+{
+  "_how_to": "Add up to 6 sponsors to the list below. name and text can be one string or one per language (en, tr, es, zh, it). url must start with https://. logo is optional: put a PNG, JPG or WEBP in public/sponsors/ (lowercase name, letters, digits and dashes) and write its path. While the list is empty, the site shows a 'Your company here' tab that emails you.",
+  "_example": {
+    "name": "Example Bearings",
+    "text": { "en": "Bearings for every KaliMech design, shipped across Türkiye.", "tr": "Her KaliMech tasarımı için rulmanlar, Türkiye geneline kargo." },
+    "url": "https://example.com/?utm_source=kalimech",
+    "logo": "/sponsors/example-bearings.png"
+  },
+  "sponsors": []
+}

@@ -1,0 +1,103 @@
+# Cloudflare Workers configuration for KaliMech. Deploy with:  npx wrangler deploy
+name = "kalimech"
+main = "src/worker.js"
+compatibility_date = "2026-08-04"
+
+# Your domain. If www.kalimech.com is also attached to this Worker in the dashboard, add it here the same way.
+routes = [
+  { pattern = "kalimech.com", custom_domain = true },
+]
+
+# The site's files. The Worker runs first for every request, so only listed files are served.
+[assets]
+directory = "./dist-static"   # built by: npm run build (from public/)
+binding = "ASSETS"
+run_worker_first = true
+
+# Database: only needed when ACCOUNTS = "on". Uncomment these lines then (see README).
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "kalimech"
+# database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"   # from: npx wrangler d1 create kalimech --jurisdiction eu
+# migrations_dir = "migrations"
+
+[vars]
+ACCOUNTS = "off"                                  # "off": no logins, emails or database. "on": accounts (needs D1, Resend and the KVKK steps)
+ENVIRONMENT = "production"
+BASE_URL = "https://kalimech.com"                  # your real domain
+MAIL_FROM = "KaliMech <no-reply@kalimech.com>"
+SECURITY_EMAIL = "hello@kalimech.com"
+CONTACT_EMAIL = "hello@kalimech.com"   # replies to account emails go here
+# Contact form. CONTACT_TO is never shown to visitors: it is the verified inbox that hello@kalimech.com forwards to.
+CONTACT_TO = "your-inbox@example.com"     # set your own verified inbox before deploying
+FORM_FROM = "form@kalimech.com"                   # must be on a domain onboarded in Email Service > Email Sending
+# Claude API proxy (src/ai.js). The Anthropic key is NOT here: it is a secret (see README, "Claude API proxy").
+AI_PROXY = "off"                                  # "on" once the secrets below are set
+AI_MODELS = "claude-haiku-5-5"                    # allowed models, comma-separated; the first is the default
+AI_MAX_TOKENS = "1024"                            # longest answer per request
+AI_MAX_INPUT_CHARS = "20000"                      # longest conversation per request
+AI_SYSTEM = "You are the KaliMech assistant. Help with mechanical parts, gears and the KaliMech tools. Keep answers short."
+
+# Contact form email (Cloudflare Email Sending). Free when it only sends to your own verified address.
+[[send_email]]
+name = "EMAIL"
+allowed_destination_addresses = [ "your-inbox@example.com" ]
+
+# Contact form spam limits: 3 messages a minute per visitor, 20 a minute in total.
+[[ratelimits]]
+name = "CONTACT_RL"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 3
+  period = 60
+
+[[ratelimits]]
+name = "CONTACT_RL_ALL"
+namespace_id = "1002"
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+# Claude API proxy limits: per caller (app token, visitor session and visitor IP), whole site, and new visitor sessions per IP.
+[[ratelimits]]
+name = "AI_RL"
+namespace_id = "1003"
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+[[ratelimits]]
+name = "AI_RL_ALL"
+namespace_id = "1004"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+[[ratelimits]]
+name = "AI_SESSION_RL"
+namespace_id = "1005"
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+# Claude API proxy secrets (set once, never in this file or in any file in public/):
+#   npx wrangler secret put ANTHROPIC_API_KEY
+#   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))" | npx wrangler secret put AI_SESSION_KEY
+#   npx wrangler secret put AI_CLIENT_TOKENS   (optional: tokens for your own apps, comma-separated)
+#   npx wrangler secret put TURNSTILE_SECRET   (optional: lets visitors on kalimech.com use it)
+
+# Secrets, only with accounts on (set once, never in this file):
+#   npx wrangler secret put SECRET_KEY         (64 hex characters)
+#   npx wrangler secret put RESEND_API_KEY
+#   npx wrangler secret put ALERT_WEBHOOK_URL  (optional)
+
+# Hourly clean-up, only with accounts on:
+# [triggers]
+# crons = ["17 * * * *"]   # hourly clean-up of expired sessions, links and rate-limit rows
+
+[observability]
+enabled = true
+
+# Only with accounts on: password hashing needs more CPU than the free plan allows (Workers Paid).
+# [limits]
+# cpu_ms = 30000
