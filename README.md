@@ -66,4 +66,4 @@ Made by **Ayberk Deniz Pınar** (İzmir, Türkiye). Feedback and collaboration: 
 
 ## License
 
-© 2026 Ayberk Deniz Pınar. All rights reserved. The code is public so people can read it. If you'd like to use it, please get in touch.
+© 2026 Ayberk Deniz Pınar. All rights reserved. The code is public so people can read it. If you'd like to use it, please get in touch at hello@kalimech.com.
